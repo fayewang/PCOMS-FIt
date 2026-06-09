@@ -1,1 +1,416 @@
-<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>PCOMS</title><link rel='stylesheet' href='style.css'><script src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'></script><script src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'></script></head><body><div class='container'><section id='home' class='page active'><h1>PCOMS反馈评估</h1><button onclick="showPage('ors')">ORS</button><button onclick="showPage('srs')">SRS</button></section><section id='ors' class='page'><h2>ORS</h2><div id='orsQuestions'></div><button onclick='showORSResults()'>查看结果</button></section><section id='srs' class='page'><h2>SRS</h2><div id='srsQuestions'></div><button onclick='showSRSResults()'>查看结果</button></section><section id='orsResult' class='page'><div id='orsContent'></div><button onclick="downloadPDF('orsContent','ORS_Report')">导出PDF</button></section><section id='srsResult' class='page'><div id='srsContent'></div><button onclick="downloadPDF('srsContent','SRS_Report')">导出PDF</button></section></div><script src='app.js'></script></body></html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>PCOMS 风格反馈评估工具</title>
+
+<link rel="stylesheet" href="style.css">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+</head>
+<body>
+
+<div class="container">
+
+<!-- 首页 -->
+
+<section id="page-home" class="page active">
+
+<div class="card">
+
+<h1>PCOMS反馈评估</h1>
+
+<p>
+本工具用于帮助咨询师与来访共同了解：
+</p>
+
+<ul>
+<li>最近一周的生活状态（ORS）</li>
+<li>本次会谈体验（SRS）</li>
+</ul>
+
+<p>
+填写时间约2分钟。
+</p>
+
+<div class="notice">
+所有数据仅在当前浏览器中计算，
+不会上传、不会存储、不会保留。
+</div>
+
+<div class="home-actions">
+
+    <button
+    class="primary-btn"
+    onclick="showPage('page-ors')">
+    
+    ORS状态评估
+    
+    </button>
+    
+    <button
+    class="primary-btn"
+    onclick="showPage('page-srs')">
+    
+    SRS会谈反馈
+    
+    </button>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- ORS 评估页 -->
+
+<section id="page-ors" class="page">
+
+<h2>ORS 结果量表</h2>
+
+<p class="page-desc">
+请根据过去一周的整体状态进行评分。
+</p>
+
+<div id="ors-container">
+
+<div class="question-card">
+
+<h3>个人幸福感</h3>
+
+<p>
+过去一周：
+你对自己的整体感受如何？
+包括情绪状态、压力体验、身体状态以及对自己的满意程度。
+</p>
+
+<div class="scale-wrapper">
+<span>状态很差</span>
+<div class="line-scale" data-scale="ors1"></div>
+<span>状态很好</span>
+</div>
+
+<div class="score-display" id="ors1-score">5.0</div>
+
+</div>
+
+<div class="question-card">
+
+<h3>人际关系</h3>
+
+<p>
+过去一周：
+你与重要他人的关系如何？
+包括家人、伴侣、朋友等。
+</p>
+
+<div class="scale-wrapper">
+<span>关系困难</span>
+<div class="line-scale" data-scale="ors2"></div>
+<span>关系满意</span>
+</div>
+
+<div class="score-display" id="ors2-score">5.0</div>
+
+</div>
+
+<div class="question-card">
+
+<h3>工作/学习/家庭角色</h3>
+
+<p>
+过去一周：
+你在工作、学习或家庭职责中的状态如何？
+</p>
+
+<div class="scale-wrapper">
+<span>非常困难</span>
+<div class="line-scale" data-scale="ors3"></div>
+<span>非常顺利</span>
+</div>
+
+<div class="score-display" id="ors3-score">5.0</div>
+
+</div>
+
+<div class="question-card">
+
+<h3>整体生活状态</h3>
+
+<p>
+综合来看，过去一周你的生活状态如何？
+</p>
+
+<div class="scale-wrapper">
+<span>很差</span>
+<div class="line-scale" data-scale="ors4"></div>
+<span>很好</span>
+</div>
+
+<div class="score-display" id="ors4-score">5.0</div>
+
+</div>
+
+</div>
+
+<div class="nav-buttons">
+
+<button class="secondary-btn" onclick="showPage('page-home')">
+返回首页
+</button>
+
+<button class="primary-btn" onclick="generateORSResults()">
+查看结果
+</button>
+
+</div>
+
+</section>
+
+<!-- SRS 评估页 -->
+
+<section id="page-srs" class="page">
+
+<h2>SRS 会谈反馈量表</h2>
+
+<p class="page-desc">
+请根据本次会谈体验进行评分。
+</p>
+
+<div id="srs-container">
+
+<div class="question-card">
+
+<h3>关系与联结</h3>
+
+<p>
+本次会谈中：
+我感到被理解、被尊重、被接纳。
+</p>
+
+<div class="scale-wrapper">
+<span>完全没有</span>
+<div class="line-scale" data-scale="srs1"></div>
+<span>非常充分</span>
+</div>
+
+<div class="score-display" id="srs1-score">5.0</div>
+
+</div>
+
+<div class="question-card">
+
+<h3>目标与主题</h3>
+
+<p>
+本次讨论的是我希望讨论的内容。
+</p>
+
+<div class="scale-wrapper">
+<span>完全不是</span>
+<div class="line-scale" data-scale="srs2"></div>
+<span>完全是</span>
+</div>
+
+<div class="score-display" id="srs2-score">5.0</div>
+
+</div>
+
+<div class="question-card">
+
+<h3>方法与方式</h3>
+
+<p>
+咨询师采用的方法适合我。
+</p>
+
+<div class="scale-wrapper">
+<span>不适合</span>
+<div class="line-scale" data-scale="srs3"></div>
+<span>非常适合</span>
+</div>
+
+<div class="score-display" id="srs3-score">5.0</div>
+
+</div>
+
+<div class="question-card">
+
+<h3>整体体验</h3>
+
+<p>
+总体而言，本次会谈对我有帮助。
+</p>
+
+<div class="scale-wrapper">
+<span>没有帮助</span>
+<div class="line-scale" data-scale="srs4"></div>
+<span>非常有帮助</span>
+</div>
+
+<div class="score-display" id="srs4-score">5.0</div>
+
+</div>
+
+</div>
+
+<div class="nav-buttons">
+
+<button class="secondary-btn" onclick="showPage('page-home')">
+返回首页
+</button>
+
+<button class="primary-btn" onclick="generateSRSResults()">
+查看结果
+</button>
+
+</div>
+
+</section>
+
+<!-- ORS 结果页 -->
+
+<section id="page-ors-result" class="page">
+
+<div id="ors-pdf-content">
+
+<h2>ORS 结果量表报告</h2>
+
+<p id="ors-report-date"></p>
+
+<div class="result-card">
+
+<h3>ORS评分</h3>
+
+<table class="result-table">
+
+<tr>
+<td>个人幸福感</td>
+<td id="r-ors1"></td>
+</tr>
+
+<tr>
+<td>人际关系</td>
+<td id="r-ors2"></td>
+</tr>
+
+<tr>
+<td>工作/学习/家庭角色</td>
+<td id="r-ors3"></td>
+</tr>
+
+<tr>
+<td>整体生活状态</td>
+<td id="r-ors4"></td>
+</tr>
+
+<tr class="total-row">
+<td>总分</td>
+<td id="ors-total"></td>
+</tr>
+
+</table>
+
+<div id="ors-interpretation" class="interpretation"></div>
+
+</div>
+
+</div>
+
+<div class="nav-buttons">
+
+<button class="secondary-btn" onclick="showPage('page-ors')">
+重新填写
+</button>
+
+<button class="secondary-btn" onclick="showPage('page-home')">
+返回首页
+</button>
+
+<button class="primary-btn" onclick="downloadORSPDF()">
+导出PDF
+</button>
+
+</div>
+
+</section>
+
+<!-- SRS 结果页 -->
+
+<section id="page-srs-result" class="page">
+
+<div id="srs-pdf-content">
+
+<h2>SRS 会谈反馈量表报告</h2>
+
+<p id="srs-report-date"></p>
+
+<div class="result-card">
+
+<h3>SRS评分</h3>
+
+<table class="result-table">
+
+<tr>
+<td>关系与联结</td>
+<td id="r-srs1"></td>
+</tr>
+
+<tr>
+<td>目标与主题</td>
+<td id="r-srs2"></td>
+</tr>
+
+<tr>
+<td>方法与方式</td>
+<td id="r-srs3"></td>
+</tr>
+
+<tr>
+<td>整体体验</td>
+<td id="r-srs4"></td>
+</tr>
+
+<tr class="total-row">
+<td>总分</td>
+<td id="srs-total"></td>
+</tr>
+
+</table>
+
+<div id="srs-interpretation" class="interpretation"></div>
+
+<div id="srs-warning" class="warning-box"></div>
+
+</div>
+
+</div>
+
+<div class="nav-buttons">
+
+<button class="secondary-btn" onclick="showPage('page-srs')">
+重新填写
+</button>
+
+<button class="secondary-btn" onclick="showPage('page-home')">
+返回首页
+</button>
+
+<button class="primary-btn" onclick="downloadSRSPDF()">
+导出PDF
+</button>
+
+</div>
+
+</section>
+
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
